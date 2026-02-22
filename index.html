@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Gym Scheduler</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#111111">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <style>
+    :root { font-family: -apple-system, system-ui, Segoe UI, Roboto, Helvetica, Arial; }
+    body { margin: 0; background: #0f0f10; color: #f2f2f2; }
+    header { position: sticky; top: 0; background: #0f0f10; padding: 14px 14px 10px; border-bottom: 1px solid #232327; z-index: 10; }
+    h1 { margin: 0; font-size: 18px; }
+    .sub { margin-top: 6px; font-size: 12px; color: #b8b8be; line-height: 1.35; }
+    main { padding: 14px; max-width: 820px; margin: 0 auto; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    input, button, select, textarea {
+      background: #17171a; color: #f2f2f2; border: 1px solid #2a2a30;
+      border-radius: 10px; padding: 10px 12px; font-size: 14px;
+    }
+    input, select { flex: 1; min-width: 160px; }
+    button { cursor: pointer; white-space: nowrap; }
+    button.secondary { background: #111114; }
+    button.danger { border-color: #4b2626; }
+    button.ok { border-color: #2b3d2b; }
+    .card {
+      background: #151518; border: 1px solid #232327; border-radius: 14px;
+      padding: 12px; margin: 12px 0;
+    }
+    .day-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .day-title { font-size: 16px; }
+    .muted { color: #b8b8be; font-size: 12px; }
+    .exercise { border-top: 1px solid #232327; padding-top: 10px; margin-top: 10px; }
+    .exercise:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
+    .ex-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .ex-name { font-size: 15px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .grid .full { grid-column: 1 / -1; }
+    textarea { width: 100%; min-height: 110px; resize: vertical; }
+    .pill { font-size: 12px; color: #b8b8be; }
+    .footer { margin-top: 18px; color: #b8b8be; font-size: 12px; line-height: 1.4; }
+    details { border: 1px solid #232327; border-radius: 12px; padding: 10px 12px; background: #121215; }
+    summary { cursor: pointer; color: #f2f2f2; }
+    pre { white-space: pre-wrap; word-break: break-word; background: #101013; border: 1px solid #232327; padding: 10px; border-radius: 12px; margin: 10px 0 0; }
+    .status { margin-top: 8px; font-size: 12px; color: #b8b8be; }
+    .status.ok { color: #9ad39a; }
+    .status.bad { color: #ffb0b0; }
+    a { color: inherit; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Gym Scheduler</h1>
+    <div class="sub">Offline, saves on your phone. Make days, add exercises, store your current weights. Import/export for sharing.</div>
+  </header>
+
+  <main>
+    <div class="card">
+      <div class="row">
+        <input id="dayName" placeholder="Add a day (e.g. Push, Pull, Legs, Monday)" autocomplete="off" />
+        <button id="addDayBtn">Add day</button>
+      </div>
+      <div class="muted" style="margin-top:10px;">Tip: “current weight” is meant to be what you’re using right now. Add history later if you want.</div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <button id="exportBtn" class="ok">Export JSON</button>
+        <button id="importFileBtn" class="secondary">Import JSON file</button>
+        <input type="file" id="importFile" accept="application/json" style="display:none" />
+        <button id="clearBtn" class="danger">Clear all</button>
+      </div>
+      <div class="status" id="ioStatus"></div>
+
+      <details style="margin-top:12px;">
+        <summary>Manual import (paste JSON) / ChatGPT summary mode</summary>
+        <div class="muted" style="margin-top:10px;">
+          Option 2 workflow: paste your plan into ChatGPT, ask it to output JSON in the format below, then paste the JSON here and import.
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <button id="copyPromptBtn" class="secondary">Copy ChatGPT prompt</button>
+          <button id="importTextBtn" class="ok">Import pasted JSON</button>
+          <button id="replaceToggleBtn" class="secondary" title="Toggle import mode">Mode: Replace</button>
+        </div>
+        <textarea id="importText" placeholder="Paste JSON here..."></textarea>
+        <div class="status" id="pasteStatus"></div>
+        <pre id="promptPreview" aria-label="ChatGPT prompt"></pre>
+      </details>
+    </div>
+
+    <div id="days"></div>
+
+    <div class="footer">
+      Install on iPhone: open this in Safari → Share → Add to Home Screen.
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
